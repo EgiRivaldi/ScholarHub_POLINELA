@@ -3,20 +3,20 @@ import { cn } from '@/lib/utils';
 export default function DashboardCard({ title, value, icon: Icon, color = 'primary' }) {
   const colorClasses = {
     primary: {
-      bg: 'bg-blue-50 text-[#00478f] border border-blue-100',
-      accent: 'border-t-4 border-t-[#00478f]',
+      bg: 'bg-slate-100 text-[#002b5c] border border-slate-200',
+      accent: 'border-l-4 border-l-[#002b5c]',
     },
     secondary: {
-      bg: 'bg-emerald-50 text-emerald-700 border border-emerald-100',
-      accent: 'border-t-4 border-t-emerald-600',
-    },
-    success: {
-      bg: 'bg-sky-50 text-sky-700 border border-sky-100',
-      accent: 'border-t-4 border-t-sky-600',
+      bg: 'bg-blue-50 text-[#00478f] border border-blue-200/80',
+      accent: 'border-l-4 border-l-[#00478f]',
     },
     warning: {
-      bg: 'bg-amber-50 text-amber-700 border border-amber-100',
-      accent: 'border-t-4 border-t-amber-500',
+      bg: 'bg-amber-50 text-amber-800 border border-amber-200/80',
+      accent: 'border-l-4 border-l-amber-500',
+    },
+    success: {
+      bg: 'bg-emerald-50 text-emerald-800 border border-emerald-200/80',
+      accent: 'border-l-4 border-l-emerald-700',
     },
   };
 
@@ -25,16 +25,16 @@ export default function DashboardCard({ title, value, icon: Icon, color = 'prima
   return (
     <div
       className={cn(
-        'relative bg-white rounded-xl border border-slate-200/90 p-5 shadow-2xs transition-all hover:shadow-md hover:-translate-y-0.5',
+        'bg-white rounded-lg border border-slate-200 px-4 py-4 shadow-2xs transition-colors hover:border-slate-300',
         colors.accent
       )}
     >
-      <div className="flex items-start justify-between">
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-extrabold text-slate-400 uppercase tracking-wider">{title}</p>
-          <p className="text-3xl font-black text-slate-900 mt-1.5 tracking-tight">{value}</p>
+          <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">{title}</p>
+          <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-1 tracking-tight">{value}</p>
         </div>
-        <div className={cn('flex h-11 w-11 items-center justify-center rounded-xl', colors.bg)}>
+        <div className={cn('flex h-10 w-10 items-center justify-center rounded-md shrink-0', colors.bg)}>
           <Icon className="h-5 w-5" />
         </div>
       </div>

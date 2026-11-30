@@ -19,12 +19,14 @@ export default function CrudForm({
     kategori_id: '',
     penyedia_id: '',
     deskripsi: '',
+    cara_daftar: '',
     tanggal_buka: '',
     tanggal_tutup: '',
     url_pendaftaran: '',
     url_sumber_resmi: '',
     status_publikasi: 'terbit',
     gambar: null,
+    hapus_gambar: false,
     ipk_minimum: '',
     semester_minimum: '',
     dokumen_persyaratan: '',
@@ -33,17 +35,24 @@ export default function CrudForm({
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
+        const rawDesk = initialData?.deskripsi || '';
+        const [mainDesk, rawSteps] = rawDesk.includes('CARA DAFTAR:')
+          ? rawDesk.split('CARA DAFTAR:')
+          : [rawDesk, ''];
+
         setFormData({
           nama_beasiswa: initialData?.judul || initialData?.nama_beasiswa || '',
           kategori_id: initialData?.kategori_id || '',
           penyedia_id: initialData?.penyelenggara_id || initialData?.penyedia_id || '',
-          deskripsi: initialData?.deskripsi || '',
+          deskripsi: mainDesk.trim(),
+          cara_daftar: rawSteps.trim(),
           tanggal_buka: initialData?.tanggal_buka ? initialData.tanggal_buka.substring(0, 10) : '',
           tanggal_tutup: initialData?.tanggal_tutup ? initialData.tanggal_tutup.substring(0, 10) : '',
           url_pendaftaran: initialData?.url_pendaftaran || '',
           url_sumber_resmi: initialData?.url_sumber_resmi || '',
           status_publikasi: initialData?.status_publikasi || 'terbit',
           gambar: initialData?.url_gambar || initialData?.gambar || null,
+          hapus_gambar: false,
           ipk_minimum: initialData?.ipk_minimum || '',
           semester_minimum: initialData?.semester_minimum || '',
           dokumen_persyaratan: initialData?.dokumen_persyaratan || '',
@@ -59,7 +68,11 @@ export default function CrudForm({
   };
 
   const handleImageChange = (file) => {
-    setFormData((prev) => ({ ...prev, gambar: file }));
+    setFormData((prev) => ({
+      ...prev,
+      gambar: file,
+      hapus_gambar: file === null && Boolean(initialData?.url_gambar || initialData?.gambar),
+    }));
   };
 
   const handleSubmit = (e) => {
@@ -98,7 +111,22 @@ export default function CrudForm({
       }
     }
 
-    onSubmit?.(formData);
+    // Format cara_daftar lines as numbered steps inside deskripsi so detail page renders each line as a step card
+    let combinedDeskripsi = (formData.deskripsi || '').trim();
+    const rawStepsLines = (formData.cara_daftar || '')
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .map((l, idx) => `${idx + 1}. ${l.replace(/^\d+\.\s*/, '')}`);
+
+    if (rawStepsLines.length > 0) {
+      combinedDeskripsi = `${combinedDeskripsi}\n\nCARA DAFTAR:\n${rawStepsLines.join('\n')}`.trim();
+    }
+
+    onSubmit?.({
+      ...formData,
+      deskripsi: combinedDeskripsi,
+    });
   };
 
   return (
@@ -158,6 +186,17 @@ export default function CrudForm({
                   />
                 </div>
 
+                {/* Foto / Poster Banner Beasiswa (Moved to top for easy access) */}
+                <div>
+                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1.5">
+                    Foto / Poster Banner Beasiswa
+                  </label>
+                  <ImageUpload
+                    value={formData.gambar}
+                    onChange={handleImageChange}
+                  />
+                </div>
+
                 {/* Category & Provider */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
@@ -205,16 +244,37 @@ export default function CrudForm({
                 {/* Description */}
                 <div>
                   <label htmlFor="deskripsi" className="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1.5">
-                    Deskripsi
+                    Deskripsi Program
                   </label>
                   <textarea
                     id="deskripsi"
                     name="deskripsi"
-                    rows={4}
+                    rows={3}
                     value={formData.deskripsi}
                     onChange={handleChange}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 placeholder:text-slate-400 resize-none focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-200"
-                    placeholder="Masukkan deskripsi beasiswa"
+                    placeholder="Masukkan deskripsi singkat program beasiswa"
+                  />
+                </div>
+
+                {/* Cara Daftar Beasiswa (1 baris = 1 Kartu Langkah) */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label htmlFor="cara_daftar" className="block text-[10px] font-black text-slate-400 uppercase tracking-wider">
+                      Cara Daftar Beasiswa (Langkah Pendaftaran)
+                    </label>
+                    <span className="text-[10px] font-bold text-[#00478f]">
+                      1 baris = 1 kartu langkah
+                    </span>
+                  </div>
+                  <textarea
+                    id="cara_daftar"
+                    name="cara_daftar"
+                    rows={6}
+                    value={formData.cara_daftar}
+                    onChange={handleChange}
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-primary/10 focus:border-primary transition-all duration-200"
+                    placeholder={`1. Buka situs resmi pendaftaran...\n2. Lengkapi formulir registrasi...\n3. Unggah dokumen persyaratan...`}
                   />
                 </div>
 
@@ -300,17 +360,6 @@ export default function CrudForm({
                     <option value="draf">Draf (Hanya Terlihat di Admin)</option>
                     <option value="arsip">Arsip (Program Telah Selesai / Diarsipkan)</option>
                   </select>
-                </div>
-
-                {/* Image Upload */}
-                <div>
-                  <label className="block text-[10px] font-black text-slate-400 uppercase tracking-wider mb-1.5">
-                    Gambar Beasiswa
-                  </label>
-                  <ImageUpload
-                    value={formData.gambar}
-                    onChange={handleImageChange}
-                  />
                 </div>
 
                 {/* Requirements Section */}

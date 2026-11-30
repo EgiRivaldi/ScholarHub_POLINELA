@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus } from 'lucide-react';
+import { Plus, Image as ImageIcon } from 'lucide-react';
 import { toast } from 'sonner';
 import DataTable from '@/components/admin/DataTable';
 import CrudForm from '@/components/admin/CrudForm';
@@ -14,6 +14,28 @@ import {
 import { formatDate } from '@/lib/utils';
 
 const columns = [
+  {
+    key: 'url_gambar',
+    label: 'Foto Banner',
+    render: (value, row) => {
+      const imgUrl = value || row?.gambar;
+      return (
+        <div className="h-10 w-16 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 flex items-center justify-center shrink-0">
+          {imgUrl ? (
+            <img
+              src={imgUrl}
+              alt={row?.nama_beasiswa || row?.judul || 'Foto'}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#00478f] bg-blue-50 w-full h-full justify-center">
+              <ImageIcon className="h-3.5 w-3.5" />
+            </span>
+          )}
+        </div>
+      );
+    },
+  },
   {
     key: 'nama_beasiswa',
     label: 'Nama Beasiswa',

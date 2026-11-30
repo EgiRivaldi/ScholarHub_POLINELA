@@ -36,11 +36,15 @@ export default function AnnouncementTicker() {
     return null;
   }
 
-  // Render repetitive list items for infinite loop marquee
-  const renderMarqueeList = () => (
-    <div className="flex items-center space-x-12 px-6 shrink-0">
+  // Calculate dynamic duration proportional to total announcements so scroll speed (px/sec) stays constant
+  const secondsPerItem = 18;
+  const marqueeDuration = `${Math.max(22, announcements.length * secondsPerItem)}s`;
+
+  // Render repetitive list items for infinite loop marquee (2 copies matching -50% translateX keyframe)
+  const renderMarqueeList = (copyIndex) => (
+    <div key={copyIndex} className="flex items-center space-x-12 px-6 shrink-0">
       {announcements.map((item, idx) => (
-        <div key={`${item.id}-${idx}`} className="inline-flex items-center gap-3 shrink-0">
+        <div key={`${copyIndex}-${item.id}-${idx}`} className="inline-flex items-center gap-3 shrink-0">
           <span className="font-bold text-white tracking-wide">{item.judul}</span>
           {item.isi_pengumuman && (
             <>
@@ -83,17 +87,16 @@ export default function AnnouncementTicker() {
           </span>
         </div>
 
-        {/* Continuous Smooth Running Marquee */}
+        {/* Continuous Smooth Running Marquee with Constant Speed */}
         <div className="flex-1 overflow-hidden relative group">
           <div
             className="flex w-max hover:[animation-play-state:paused]"
             style={{
-              animation: 'footer-scroll-marquee 30s linear infinite',
+              animation: `footer-scroll-marquee ${marqueeDuration} linear infinite`,
             }}
           >
-            {renderMarqueeList()}
-            {renderMarqueeList()}
-            {renderMarqueeList()}
+            {renderMarqueeList(0)}
+            {renderMarqueeList(1)}
           </div>
         </div>
 

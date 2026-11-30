@@ -1,6 +1,26 @@
 import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const BACKEND_ORIGIN = API_URL.replace(/\/api\/?$/, '');
+
+export const resolveImageUrl = (rawUrl) => {
+  if (!rawUrl || typeof rawUrl !== 'string') return null;
+  if (
+    rawUrl === '/uploads/kip_kuliah.jpg' ||
+    rawUrl === '/uploads/djarum_plus.jpg' ||
+    rawUrl === '/uploads/beasiswa_bi.jpg' ||
+    rawUrl === '/uploads/prestasi_polinela.jpg'
+  ) {
+    return null;
+  }
+  if (rawUrl.startsWith('http://') || rawUrl.startsWith('https://') || rawUrl.startsWith('data:')) {
+    return rawUrl;
+  }
+  if (rawUrl.startsWith('/uploads/')) {
+    return `${BACKEND_ORIGIN}${rawUrl}`;
+  }
+  return rawUrl;
+};
 
 const api = axios.create({
   baseURL: API_URL,
@@ -21,8 +41,11 @@ api.interceptors.request.use((config) => {
 
 const mapScholarshipKeys = (s) => {
   if (!s) return null;
+  const resolvedImg = resolveImageUrl(s.url_gambar || s.gambar);
   return {
     ...s,
+    url_gambar: resolvedImg,
+    gambar: resolvedImg,
     kategori_nama: s.nama_kategori || s.kategori_nama,
     penyedia_nama: s.nama_penyedia || s.penyedia_nama,
   };

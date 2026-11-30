@@ -23,9 +23,20 @@ const authController = {
       // Find user from database table `pengguna`
       const admin = await adminModel.findByUsername(username);
       if (!admin) {
-        recordFailedAttempt(ip);
-        logger.warn(`Failed login attempt for username: ${username} (User not found) from IP: ${ip}`);
-        return errorResponse(res, 'Nama pengguna atau kata sandi tidak valid', [], 401);
+        const attemptInfo = recordFailedAttempt(ip);
+        logger.warn(`Failed login attempt (${attemptInfo.count}/${attemptInfo.maxAttempts}) for username: ${username} (User not found) from IP: ${ip}`);
+        if (attemptInfo.isLocked) {
+          return res.status(429).json({
+            success: false,
+            message: 'Terlalu banyak percobaan gagal. Akses login dikunci sementara.',
+            data: attemptInfo,
+          });
+        }
+        return res.status(401).json({
+          success: false,
+          message: 'Username/Kata sandi salah',
+          data: attemptInfo,
+        });
       }
 
       // Check if user is active
@@ -37,9 +48,20 @@ const authController = {
       // Verify password
       const isMatch = await bcrypt.compare(password, admin.hash_kata_sandi || admin.password);
       if (!isMatch) {
-        recordFailedAttempt(ip);
-        logger.warn(`Failed login attempt for username: ${username} (Incorrect password) from IP: ${ip}`);
-        return errorResponse(res, 'Nama pengguna atau kata sandi tidak valid', [], 401);
+        const attemptInfo = recordFailedAttempt(ip);
+        logger.warn(`Failed login attempt (${attemptInfo.count}/${attemptInfo.maxAttempts}) for username: ${username} (Incorrect password) from IP: ${ip}`);
+        if (attemptInfo.isLocked) {
+          return res.status(429).json({
+            success: false,
+            message: 'Terlalu banyak percobaan gagal. Akses login dikunci sementara.',
+            data: attemptInfo,
+          });
+        }
+        return res.status(401).json({
+          success: false,
+          message: 'Username/Kata sandi salah',
+          data: attemptInfo,
+        });
       }
 
       // Clear any failed rate-limit attempts on success

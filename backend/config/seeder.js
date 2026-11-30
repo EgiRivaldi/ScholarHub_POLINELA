@@ -32,13 +32,10 @@ const seed = async () => {
     await pool.query(`DELETE FROM pengguna WHERE id > 1 AND nama_pengguna IN ('admin', 'admin_utama')`);
     logger.info('Single admin user seeded (admin / admin123)');
 
-    // 2. Seed kategori_beasiswa
+    // 2. Seed kategori_beasiswa (2 Kategori Utama: Pemerintah & Non Pemerintah)
     const categories = [
       ['Pemerintah', 'Beasiswa yang diselenggarakan oleh instansi pemerintah pusat maupun daerah.'],
-      ['Swasta & Yayasan', 'Beasiswa dari perusahaan, korporasi, dan yayasan swasta.'],
-      ['Internal POLINELA', 'Program beasiswa internal khusus bagi mahasiswa aktif Politeknik Negeri Lampung.'],
-      ['Internasional', 'Program beasiswa dari lembaga global untuk pertukaran pelajar dan studi luar negeri.'],
-      ['BUMN', 'Program beasiswa dari Badan Usaha Milik Negara untuk talenta berprestasi.']
+      ['Non Pemerintah', 'Beasiswa yang diselenggarakan oleh perusahaan swasta, yayasan, BUMN, maupun lembaga non-pemerintah.']
     ];
 
     const categoryMap = {};
@@ -107,7 +104,7 @@ const seed = async () => {
       },
       {
         judul: 'Djarum Beasiswa Plus Angkatan 2026/2027',
-        kategori: 'Swasta & Yayasan',
+        kategori: 'Non Pemerintah',
         penyelenggara: 'Djarum Foundation',
         ringkasan: 'Program beasiswa prestasi berupa dana beasiswa bulanan selama satu tahun serta pelatihan intensif soft skills.',
         deskripsi: 'Beswan Djarum mendapatkan dana beasiswa Rp 1.000.000,- setiap bulan selama 1 tahun penuh, serta pelatihan soft skills berkelas dunia mencakup Character Building, Leadership Development, Nation Building, dan Writing Competition.',
@@ -147,7 +144,7 @@ const seed = async () => {
       },
       {
         judul: 'Beasiswa Prestasi Akademik Internal POLINELA 2026',
-        kategori: 'Internal POLINELA',
+        kategori: 'Non Pemerintah',
         penyelenggara: 'Politeknik Negeri Lampung (POLINELA)',
         ringkasan: 'Penghargaan dan pembebasan biaya UKT bagi mahasiswa berprestasi peringkat terbaik di setiap program studi.',
         deskripsi: 'Program beasiswa internal Politeknik Negeri Lampung yang diberikan kepada mahasiswa berprestasi unggul secara konsisten dalam bidang akademik maupun kejuaraan kompetisi vokasi tingkat nasional.',
@@ -218,7 +215,7 @@ const seed = async () => {
     // 5. Seed pengumuman
     const announcements = [
       ['Pembaruan Jadwal Pendaftaran Beasiswa 2026', 'Pendaftaran program Beasiswa Bank Indonesia dan KIP Kuliah 2026 kini telah resmi dibuka. Silakan cek detail persyaratan lengkap.', 'https://polinela.ac.id/beasiswa', 1, 1],
-      ['Sosialisasi Beasiswa Djarum Plus di Gedung Serba Guna POLINELA', 'Jangan lewatkan sesi informasi langsung bersama tim Djarum Foundation pada tanggal 10 April 2026.', null, 1, 2]
+      ['Sosialisasi Beasiswa KSE & BIDIKSIBA di Gedung Serba Guna POLINELA', 'Jangan lewatkan sesi sosialisasi pendaftaran Beasiswa Karya Salemba Empat (KSE) dan BIDIKSIBA bersama Bagian Kemahasiswaan POLINELA.', null, 1, 2]
     ];
 
     for (const [judul, isi, url, aktif, urutan] of announcements) {

@@ -33,6 +33,7 @@ export default function HomePage() {
 
   const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState(null);
+  const [selectedSubCategory, setSelectedSubCategory] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState('semua');
   const [sortOption, setSortOption] = useState('terbaru');
   const [scholarships, setScholarships] = useState([]);
@@ -107,6 +108,19 @@ export default function HomePage() {
       results = results.filter((s) => s.kategori_id === selectedCategory.id);
     }
 
+    // Filter Sub-Category (e.g. KIP-K, ADIK, BEASISWA UNGGULAN, KJMU / BANK INDONESIA, KSE, BIDIKSIBA, LDC)
+    if (selectedSubCategory?.keyword) {
+      const kw = selectedSubCategory.keyword.toLowerCase();
+      results = results.filter(
+        (s) =>
+          (s.nama_beasiswa?.toLowerCase() || '').includes(kw) ||
+          (s.judul?.toLowerCase() || '').includes(kw) ||
+          (s.penyedia_nama?.toLowerCase() || '').includes(kw) ||
+          (s.ringkasan?.toLowerCase() || '').includes(kw) ||
+          (s.deskripsi?.toLowerCase() || '').includes(kw)
+      );
+    }
+
     // Filter Registration Status
     if (selectedStatus !== 'semua') {
       results = results.filter((s) => {
@@ -131,7 +145,7 @@ export default function HomePage() {
     }
 
     return results;
-  }, [debouncedSearch, selectedCategory, selectedStatus, sortOption, scholarships]);
+  }, [debouncedSearch, selectedCategory, selectedSubCategory, selectedStatus, sortOption, scholarships]);
 
   const handleCategoryClick = (category) => {
     setSelectedCategory((prev) => (prev?.id === category.id ? null : category));
@@ -140,11 +154,12 @@ export default function HomePage() {
   const handleResetFilters = () => {
     setSearchQuery('');
     setSelectedCategory(null);
+    setSelectedSubCategory(null);
     setSelectedStatus('semua');
     setSortOption('terbaru');
   };
 
-  const isFiltering = !!(debouncedSearch || selectedCategory || selectedStatus !== 'semua');
+  const isFiltering = !!(debouncedSearch || selectedCategory || selectedSubCategory || selectedStatus !== 'semua');
 
   // FAQ state
   const [faqOpen, setFaqOpen] = useState({ 0: true });
@@ -185,6 +200,8 @@ export default function HomePage() {
         setSortOption={setSortOption}
         selectedCategory={selectedCategory}
         setSelectedCategory={setSelectedCategory}
+        selectedSubCategory={selectedSubCategory}
+        setSelectedSubCategory={setSelectedSubCategory}
         categories={categories}
         scholarships={filteredScholarships}
         announcements={announcements}

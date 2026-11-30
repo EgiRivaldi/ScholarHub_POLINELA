@@ -1,8 +1,23 @@
-import { motion } from 'framer-motion';
-import { Search, RotateCcw, GraduationCap } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Search, RotateCcw, GraduationCap, CheckCircle2, Layers } from 'lucide-react';
 import ScholarshipGrid from '@/components/public/ScholarshipGrid';
 import AnnouncementSidebar from '@/components/public/AnnouncementSidebar';
 import CategoryCard from '@/components/public/CategoryCard';
+
+const SUB_CATEGORIES_MAP = {
+  pemerintah: [
+    { id: 'kip-k', number: '1', label: 'KIP-K', fullName: 'Kartu Indonesia Pintar Kuliah', keyword: 'kip', logo: '/images/logos/kip-k.png' },
+    { id: 'adik', number: '2', label: 'ADIK', fullName: 'Afirmasi Pendidikan Tinggi', keyword: 'adik', logo: '/images/logos/adik.png' },
+    { id: 'unggulan', number: '3', label: 'BEASISWA UNGGULAN', fullName: 'Kemendikdasmen RI', keyword: 'unggulan', logo: '/images/logos/unggulan.png' },
+    { id: 'kjmu', number: '4', label: 'KJMU', fullName: 'Kartu Jakarta Mahasiswa Unggul', keyword: 'kjmu', logo: '/images/logos/kjmu.svg' },
+  ],
+  non_pemerintah: [
+    { id: 'bi', number: '1', label: 'BANK INDONESIA', fullName: 'Komunitas GenBI POLINELA', keyword: 'bank indonesia', logo: '/images/logos/bi.svg' },
+    { id: 'kse', number: '2', label: 'KSE', fullName: 'Karya Salemba Empat', keyword: 'kse', logo: '/images/logos/kse.png' },
+    { id: 'bidiksiba', number: '3', label: 'BIDIKSIBA', fullName: 'PT Bukit Asam Tbk', keyword: 'bidiksiba', logo: '/images/logos/bidiksiba.png' },
+    { id: 'ldc', number: '4', label: 'LDC', fullName: 'Louis Dreyfus Company', keyword: 'ldc', logo: '/images/logos/ldc.svg' },
+  ],
+};
 
 export default function Hero({
   searchQuery,
@@ -13,6 +28,8 @@ export default function Hero({
   setSortOption,
   selectedCategory,
   setSelectedCategory,
+  selectedSubCategory,
+  setSelectedSubCategory,
   categories = [],
   scholarships = [],
   announcements = [],
@@ -21,8 +38,23 @@ export default function Hero({
   onResetFilters,
 }) {
   const handleCategoryToggle = (category) => {
+    setSelectedSubCategory?.(null);
     setSelectedCategory?.((prev) => (prev?.id === category.id ? null : category));
   };
+
+  const getActiveSubCategories = () => {
+    if (!selectedCategory) return [];
+    const nameKey = (selectedCategory.nama_kategori || '').toLowerCase();
+    if (nameKey.includes('non')) {
+      return SUB_CATEGORIES_MAP.non_pemerintah;
+    }
+    if (nameKey.includes('pemerintah')) {
+      return SUB_CATEGORIES_MAP.pemerintah;
+    }
+    return [];
+  };
+
+  const activeSubCategories = getActiveSubCategories();
 
   return (
     <section
@@ -111,24 +143,29 @@ export default function Hero({
                   </div>
                 </div>
 
-                {/* Category Glass Orb Icons inside Control Bar */}
+                {/* 2 Kategori Utama Seimbang di Tengah + Sub-Kategori Muncul ke Bawah Saat Diklik */}
                 {categories.length > 0 && (
                   <div className="pt-2">
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                         Pilih Kategori Beasiswa:
                       </span>
-                      {selectedCategory && (
+                      {(selectedCategory || selectedSubCategory) && (
                         <button
                           type="button"
-                          onClick={() => setSelectedCategory?.(null)}
+                          onClick={() => {
+                            setSelectedCategory?.(null);
+                            setSelectedSubCategory?.(null);
+                          }}
                           className="text-xs font-bold text-[#00478f] hover:underline cursor-pointer"
                         >
                           Tampilkan Semua Kategori ✕
                         </button>
                       )}
                     </div>
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 sm:gap-3">
+
+                    {/* 2 Lingkaran Kategori Utama (Seimbang di Tengah agar tidak berat sebelah) */}
+                    <div className="grid grid-cols-2 max-w-md mx-auto gap-6 sm:gap-12 py-1">
                       {categories.map((cat) => (
                         <CategoryCard
                           key={cat.id}
@@ -139,6 +176,71 @@ export default function Hero({
                         />
                       ))}
                     </div>
+
+                    {/* Sub-Kategori Muncul ke Bawah Saat Pemerintah / Non Pemerintah Diklik */}
+                    <AnimatePresence mode="wait">
+                      {selectedCategory && activeSubCategories.length > 0 && (
+                        <motion.div
+                          key={selectedCategory.id}
+                          initial={{ opacity: 0, y: -8 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          transition={{ duration: 0.22 }}
+                          className="mt-4 pt-3.5 border-t border-slate-100"
+                        >
+                          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            {activeSubCategories.map((sub) => {
+                              const isSubActive = selectedSubCategory?.id === sub.id;
+                              return (
+                                <button
+                                  key={sub.id}
+                                  type="button"
+                                  onClick={() =>
+                                    setSelectedSubCategory?.((prev) =>
+                                      prev?.id === sub.id ? null : sub
+                                    )
+                                  }
+                                  className={`group flex flex-col items-center justify-center text-center p-3 rounded-xl border transition-all duration-200 cursor-pointer ${
+                                    isSubActive
+                                      ? 'bg-[#00478f] text-white border-2 border-[#002b5c] shadow-sm'
+                                      : 'bg-slate-50/70 text-slate-800 border-slate-200 hover:border-[#00478f] hover:bg-blue-50/40 hover:shadow-2xs'
+                                  }`}
+                                >
+                                  <div className="w-9 h-9 rounded-lg bg-white border border-slate-200/90 p-1.5 flex items-center justify-center shrink-0 mb-2 shadow-2xs">
+                                    <img
+                                      src={sub.logo}
+                                      alt={sub.label}
+                                      className="max-h-full max-w-full object-contain"
+                                    />
+                                  </div>
+                                  <div className="flex items-center justify-center gap-1 max-w-full">
+                                    <span
+                                      className={`text-xs font-black truncate ${
+                                        isSubActive
+                                          ? 'text-white'
+                                          : 'text-slate-800 group-hover:text-[#00478f]'
+                                      }`}
+                                    >
+                                      {sub.number}. {sub.label}
+                                    </span>
+                                    {isSubActive && (
+                                      <CheckCircle2 className="h-3 w-3 text-amber-300 shrink-0" />
+                                    )}
+                                  </div>
+                                  <p
+                                    className={`text-[10px] truncate font-medium mt-0.5 max-w-full ${
+                                      isSubActive ? 'text-blue-100' : 'text-slate-500'
+                                    }`}
+                                  >
+                                    {sub.fullName}
+                                  </p>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 )}
 

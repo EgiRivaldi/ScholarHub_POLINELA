@@ -3,127 +3,55 @@ import { cn } from '@/lib/utils';
 const CategoryOfficialLogo = ({ name, compact = false }) => {
   const key = (name || '').toLowerCase();
   const sizeClass = compact
-    ? 'w-11 h-11 sm:w-12 sm:h-12 object-contain drop-shadow-xs'
-    : 'w-14 h-14 sm:w-16 sm:h-16 object-contain drop-shadow-xs';
-  const svgSizeClass = compact
-    ? 'w-11 h-11 sm:w-12 sm:h-12 drop-shadow-xs'
-    : 'w-14 h-14 sm:w-16 sm:h-16 drop-shadow-xs';
+    ? 'w-11 h-11 sm:w-12 sm:h-12 object-contain'
+    : 'w-14 h-14 sm:w-16 sm:h-16 object-contain';
 
-  // 1. Internal POLINELA — Official POLINELA Logo Image
-  if (key.includes('internal') || key.includes('polinela')) {
+  // 1. Non Pemerintah — 2x2 Authentic Official Partner Logos (Bank Indonesia, KSE, Bukit Asam, LDC)
+  if (key.includes('non') || key.includes('swasta') || key.includes('yayasan')) {
     return (
-      <img
-        src="/images/polinela-logo.png"
-        alt="Logo Resmi POLINELA"
-        className={sizeClass}
-      />
+      <div className="grid grid-cols-2 gap-1 w-11 h-11 sm:w-12 sm:h-12 p-0.5 items-center justify-items-center">
+        <img
+          src="/images/logos/bi.svg"
+          alt="Bank Indonesia"
+          className="w-5 h-5 object-contain"
+        />
+        <img
+          src="/images/logos/kse.png"
+          alt="KSE"
+          className="w-5 h-5 object-contain"
+        />
+        <img
+          src="/images/logos/bidiksiba.png"
+          alt="PT Bukit Asam"
+          className="w-5 h-5 object-contain"
+        />
+        <img
+          src="/images/logos/ldc.svg"
+          alt="LDC"
+          className="w-5 h-5 object-contain"
+        />
+      </div>
     );
   }
 
-  // 2. Pemerintah — Lambang Tut Wuri Handayani (Kemdiktisaintek / Kemendikbudristek)
+  // 2. Pemerintah — Real Official Tut Wuri Handayani Emblem (Wikimedia / Kemdiktisaintek)
   if (key.includes('pemerintah')) {
     return (
-      <svg viewBox="0 0 100 100" className={svgSizeClass}>
-        {/* Segi Lima Biru Resmi */}
-        <polygon
-          points="50,5 94,36 77,90 23,90 6,36"
-          fill="#005bac"
-          stroke="#facc15"
-          strokeWidth="3.5"
-          strokeLinejoin="round"
-        />
-        <polygon
-          points="50,11 88,38 73,84 27,84 12,38"
-          fill="none"
-          stroke="#ffffff"
-          strokeOpacity="0.35"
-          strokeWidth="1.2"
-          strokeLinejoin="round"
-        />
-        {/* Sayap Garuda Emas & Obor Pendidikan (Tut Wuri Handayani Emblem) */}
-        <path
-          d="M50 20 L54 32 L68 28 L58 40 L72 44 L56 48 L64 58 L50 51 L36 58 L44 48 L28 44 L42 40 L32 28 L46 32 Z"
-          fill="#facc15"
-        />
-        {/* Buku Terbuka Putih */}
-        <path
-          d="M31 58 C31 54, 43 54, 50 59 C57 54, 69 54, 69 58 L69 68 C69 64, 57 64, 50 69 C43 64, 31 64, 31 68 Z"
-          fill="#ffffff"
-        />
-        {/* Pita Tut Wuri Handayani */}
-        <path
-          d="M24 75 Q50 82 76 75 L74 82 Q50 88 26 82 Z"
-          fill="#facc15"
-        />
-      </svg>
-    );
-  }
-
-  // 3. BUMN — Official BUMN Logo Image
-  if (key.includes('bumn')) {
-    return (
       <img
-        src="/images/bumn-logo.png"
-        alt="Logo Resmi BUMN"
+        src="/images/logos/tutwuri.svg"
+        alt="Lambang Resmi Tut Wuri Handayani (Pemerintah)"
         className={sizeClass}
       />
     );
   }
 
-  // 4. Swasta & Yayasan — Djarum Beasiswa Plus / Corporate Foundation Crest
-  if (key.includes('swasta') || key.includes('yayasan')) {
-    return (
-      <svg viewBox="0 0 100 100" className={svgSizeClass}>
-        <defs>
-          <linearGradient id="corpShield" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#002b5c" />
-            <stop offset="100%" stopColor="#00478f" />
-          </linearGradient>
-        </defs>
-        {/* Shield Crest */}
-        <path
-          d="M50 8 L86 22 L86 50 C86 72, 68 86, 50 93 C32 86, 14 72, 14 50 L14 22 Z"
-          fill="url(#corpShield)"
-          stroke="#38bdf8"
-          strokeWidth="3"
-        />
-        {/* Djarum Beasiswa Plus / Foundation Ribbon & Star Mark */}
-        <polygon points="50,22 66,38 50,54 34,38" fill="#38bdf8" />
-        <polygon points="50,28 60,38 50,48 40,38" fill="#ffffff" />
-        <path d="M28 56 L50 72 L72 56 L72 65 L50 81 L28 65 Z" fill="#facc15" />
-      </svg>
-    );
-  }
-
-  // 5. Internasional — IISMA / Global Scholarship Crest
+  // 3. Default — Official POLINELA Logo
   return (
-    <svg viewBox="0 0 100 100" className={svgSizeClass}>
-      <circle cx="50" cy="50" r="43" fill="#00478f" stroke="#facc15" strokeWidth="3.5" />
-      <circle cx="50" cy="48" r="24" fill="none" stroke="#ffffff" strokeWidth="2.2" />
-      <ellipse cx="50" cy="48" rx="12" ry="24" fill="none" stroke="#ffffff" strokeWidth="2" />
-      <line x1="26" y1="48" x2="74" y2="48" stroke="#ffffff" strokeWidth="2" />
-      <line x1="30" y1="36" x2="70" y2="36" stroke="#ffffff" strokeWidth="1.6" />
-      <line x1="30" y1="60" x2="70" y2="60" stroke="#ffffff" strokeWidth="1.6" />
-      <path
-        d="M22 68 C32 84, 68 84, 78 68"
-        fill="none"
-        stroke="#facc15"
-        strokeWidth="3.5"
-        strokeLinecap="round"
-      />
-      <text
-        x="50"
-        y="86"
-        textAnchor="middle"
-        fill="#ffffff"
-        fontSize="7"
-        fontWeight="900"
-        fontFamily="Arial, sans-serif"
-        letterSpacing="1"
-      >
-        GLOBAL
-      </text>
-    </svg>
+    <img
+      src="/images/polinela-logo.png"
+      alt="Logo Resmi POLINELA"
+      className={sizeClass}
+    />
   );
 };
 

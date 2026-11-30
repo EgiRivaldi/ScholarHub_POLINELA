@@ -91,7 +91,7 @@ export default function Sidebar({ isOpen, onClose }) {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-5 space-y-1.5 overflow-y-auto">
+      <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
         {visibleMenuItems.map((item) => {
           const Icon = item.icon;
           const active = isActive(item.path);
@@ -101,17 +101,14 @@ export default function Sidebar({ isOpen, onClose }) {
               to={item.path}
               onClick={onClose}
               className={cn(
-                'flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 relative border',
+                'flex items-center gap-3 px-3 py-2.5 rounded-md text-xs font-semibold transition-colors duration-150 border-l-3',
                 active
-                  ? 'text-white bg-[#00478f] border-blue-400/35 shadow-sm font-extrabold'
-                  : 'text-blue-100/80 border-transparent hover:bg-white/10 hover:text-white'
+                  ? 'text-white bg-[#00478f] border-l-amber-400 font-bold'
+                  : 'text-blue-100/80 border-l-transparent hover:bg-white/10 hover:text-white'
               )}
             >
-              <Icon className={cn('h-[18px] w-[18px] shrink-0', active ? 'text-amber-300' : 'text-blue-200/80')} />
+              <Icon className={cn('h-4 w-4 shrink-0', active ? 'text-amber-300' : 'text-blue-200/75')} />
               <span className="truncate">{item.label}</span>
-              {active && (
-                <span className="ml-auto h-1.5 w-1.5 rounded-full bg-amber-300 shadow-xs shrink-0" />
-              )}
             </Link>
           );
         })}

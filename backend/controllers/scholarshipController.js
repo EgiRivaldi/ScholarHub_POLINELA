@@ -181,6 +181,9 @@ const scholarshipController = {
       if (req.file) {
         oldGambarToDelete = existing.url_gambar;
         gambar = `/uploads/${req.file.filename}`;
+      } else if (req.body.hapus_gambar === 'true' || req.body.hapus_gambar === true) {
+        oldGambarToDelete = existing.url_gambar;
+        gambar = null;
       }
 
       const finalJudul = judul || nama_beasiswa;

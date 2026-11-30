@@ -1,11 +1,18 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, GraduationCap } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
+import ScholarshipOfficialBanner from '@/components/public/ScholarshipOfficialBanner';
 
 export default function ScholarshipCard({ scholarship }) {
   const navigate = useNavigate();
+  const [imgError, setImgError] = useState(false);
 
   const regStatus = scholarship.status_pendaftaran || (scholarship.status === 'active' ? 'dibuka' : 'ditutup');
+  const imgSrc = scholarship.gambar || scholarship.url_gambar || null;
+  const titleText = scholarship.nama_beasiswa || scholarship.judul || 'Program Beasiswa';
+  const providerText = scholarship.penyedia_nama || 'Mitra Resmi POLINELA';
+  const categoryText = scholarship.kategori_nama || 'Beasiswa';
 
   // Calculate deadline countdown & progress percentage for bottom progress bar
   const getDeadlineProgress = () => {
@@ -80,10 +87,10 @@ export default function ScholarshipCard({ scholarship }) {
 
   const deadlineInfo = getDeadlineProgress();
 
-  const renderCleanStatusText = () => {
+  const renderBannerStatusPill = () => {
     if (regStatus === 'dibuka') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-emerald-700">
+        <span className="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full shadow-xs text-[11px] font-extrabold text-emerald-700">
           <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
           <span>Pendaftaran Dibuka</span>
         </span>
@@ -91,15 +98,15 @@ export default function ScholarshipCard({ scholarship }) {
     }
     if (regStatus === 'belum_dibuka') {
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-amber-700">
+        <span className="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full shadow-xs text-[11px] font-extrabold text-amber-700">
           <span className="h-2 w-2 rounded-full bg-amber-500" />
           <span>Segera Dibuka</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-400">
-        <span className="h-2 w-2 rounded-full bg-slate-300" />
+      <span className="inline-flex items-center gap-1.5 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full shadow-xs text-[11px] font-bold text-slate-500">
+        <span className="h-2 w-2 rounded-full bg-slate-400" />
         <span>Pendaftaran Ditutup</span>
       </span>
     );
@@ -108,85 +115,89 @@ export default function ScholarshipCard({ scholarship }) {
   return (
     <div
       onClick={() => navigate(`/scholarship/${scholarship.id}`)}
-      className="scholarship-card-interactive group overflow-hidden flex flex-col justify-between h-full bg-white rounded-xl border border-slate-200 shadow-xs cursor-pointer p-5 select-none"
+      className="scholarship-card-interactive group overflow-hidden flex flex-col justify-between h-full bg-white rounded-xl border border-slate-200 shadow-xs cursor-pointer select-none"
     >
-      <div>
-        {/* Top Header: Logo Left + Clean Status Text Right (No Stacked Bubbles) */}
-        <div className="flex items-start justify-between gap-3 mb-4">
-          <div className="card-logo-box h-14 w-14 rounded-xl bg-slate-50 border border-slate-200 p-2 flex items-center justify-center shrink-0">
-            {scholarship.gambar || scholarship.url_gambar ? (
-              <img
-                src={scholarship.gambar || scholarship.url_gambar}
-                alt={scholarship.nama_beasiswa || scholarship.judul}
-                className="max-h-full max-w-full object-contain"
-                loading="lazy"
-              />
-            ) : (
-              <div className="flex items-center justify-center h-full w-full text-[#00478f]">
-                <GraduationCap className="h-7 w-7 text-[#00478f]" />
-              </div>
+      {/* OPSI B: Top Poster Banner Header (Foto dari Admin atau Logo Resmi Asli dengan Efek Glass Halus) */}
+      <div className="relative h-40 w-full bg-slate-50 overflow-hidden shrink-0">
+        {imgSrc && !imgError ? (
+          <>
+            <img
+              src={imgSrc}
+              alt={titleText}
+              onError={() => setImgError(true)}
+              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+              loading="lazy"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-slate-950/10 pointer-events-none" />
+          </>
+        ) : (
+          <ScholarshipOfficialBanner scholarship={scholarship} className="w-full h-full" />
+        )}
+
+        {/* Status Pill at Top-Right of Banner */}
+        <div className="absolute top-3 right-3 z-10">
+          {renderBannerStatusPill()}
+        </div>
+      </div>
+
+      {/* Card Body */}
+      <div className="p-5 flex-1 flex flex-col justify-between">
+        <div>
+          {/* Provider & Category Inline Breadcrumb Text */}
+          <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <span className="truncate max-w-[180px]">{providerText}</span>
+            {scholarship.kategori_nama && (
+              <>
+                <span className="text-slate-300">•</span>
+                <span className="text-[#00478f] font-extrabold">{scholarship.kategori_nama}</span>
+              </>
             )}
           </div>
 
-          <div className="pt-1 shrink-0">
-            {renderCleanStatusText()}
-          </div>
-        </div>
+          {/* Scholarship Title */}
+          <h3 className="text-base sm:text-lg font-bold text-slate-800 leading-snug line-clamp-2 mb-2 group-hover:text-[#00478f] transition-colors">
+            {titleText}
+          </h3>
 
-        {/* Provider & Category Inline Breadcrumb Text */}
-        <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-          <span className="truncate max-w-[180px]">{scholarship.penyedia_nama || 'Mitra Resmi'}</span>
-          {scholarship.kategori_nama && (
-            <>
-              <span className="text-slate-300">•</span>
-              <span className="text-[#00478f] font-extrabold">{scholarship.kategori_nama}</span>
-            </>
+          {/* Brief Summary */}
+          {(scholarship.ringkasan || scholarship.deskripsi) && (
+            <p className="text-xs text-slate-600 line-clamp-2 mb-4 leading-relaxed font-normal">
+              {scholarship.ringkasan || scholarship.deskripsi}
+            </p>
           )}
         </div>
 
-        {/* Scholarship Title */}
-        <h3 className="text-base sm:text-lg font-bold text-slate-800 leading-snug line-clamp-2 mb-2 group-hover:text-[#00478f] transition-colors">
-          {scholarship.nama_beasiswa || scholarship.judul}
-        </h3>
-
-        {/* Brief Summary */}
-        {scholarship.ringkasan && (
-          <p className="text-xs text-slate-600 line-clamp-2 mb-5 leading-relaxed font-normal">
-            {scholarship.ringkasan}
-          </p>
-        )}
-      </div>
-
-      {/* Bottom Deadline Progress Bar & Action Button */}
-      <div className="mt-auto pt-3.5 border-t border-slate-100 space-y-3">
-        <div>
-          <div className="flex items-center justify-between text-[11px] mb-1.5">
-            <span className="text-slate-500">
-              Tenggat: <strong className="text-slate-700">{formatDate(scholarship.tanggal_tutup)}</strong>
-            </span>
-            {deadlineInfo.label && (
-              <span className={`font-extrabold ${deadlineInfo.textColor}`}>
-                {deadlineInfo.label}
+        {/* Bottom Deadline Progress Bar & Action Button */}
+        <div className="mt-auto pt-3.5 border-t border-slate-100 space-y-3">
+          <div>
+            <div className="flex items-center justify-between text-[11px] mb-1.5">
+              <span className="text-slate-500">
+                Tenggat: <strong className="text-slate-700">{formatDate(scholarship.tanggal_tutup)}</strong>
               </span>
-            )}
+              {deadlineInfo.label && (
+                <span className={`font-extrabold ${deadlineInfo.textColor}`}>
+                  {deadlineInfo.label}
+                </span>
+              )}
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-500 group-hover:brightness-110 ${deadlineInfo.barColor}`}
+                style={{ width: `${deadlineInfo.percent}%` }}
+              />
+            </div>
           </div>
-          <div className="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-            <div
-              className={`h-full rounded-full transition-all duration-500 group-hover:brightness-110 ${deadlineInfo.barColor}`}
-              style={{ width: `${deadlineInfo.percent}%` }}
-            />
-          </div>
-        </div>
 
-        <div className="flex justify-end">
-          <Link
-            to={`/scholarship/${scholarship.id}`}
-            onClick={(e) => e.stopPropagation()}
-            className="card-detail-btn px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-[#00478f] inline-flex items-center gap-1.5"
-          >
-            <span>Detail</span>
-            <ArrowRight className="h-3.5 w-3.5 transform group-hover:translate-x-1 transition-transform duration-200" />
-          </Link>
+          <div className="flex justify-end">
+            <Link
+              to={`/scholarship/${scholarship.id}`}
+              onClick={(e) => e.stopPropagation()}
+              className="card-detail-btn px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-[#00478f] inline-flex items-center gap-1.5"
+            >
+              <span>Detail</span>
+              <ArrowRight className="h-3.5 w-3.5 transform group-hover:translate-x-1 transition-transform duration-200" />
+            </Link>
+          </div>
         </div>
       </div>
     </div>

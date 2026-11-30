@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { MapPin, Mail, Globe, ExternalLink, Lock } from 'lucide-react';
+import { MapPin, Mail, Globe, ExternalLink, Lock, Phone, Building2 } from 'lucide-react';
 import { getPublicSettings } from '@/services/api';
 
 export default function Footer() {
@@ -65,14 +65,45 @@ export default function Footer() {
                 Jl. Soekarno Hatta No.10, Rajabasa Raya, Kec. Rajabasa, Kota Bandar Lampung, Lampung 35144
               </span>
             </li>
-            <li className="flex items-center gap-2.5">
-              <Mail className="h-4 w-4 text-blue-300 shrink-0" />
-              <a
-                href={`mailto:${emailKontak}`}
-                className="hover:text-white hover:underline transition-colors"
-              >
-                {emailKontak}
-              </a>
+            <li className="flex items-start gap-2.5">
+              <Mail className="h-4 w-4 text-blue-300 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <div>
+                  <span className="text-blue-200">Kerjasama: </span>
+                  <a
+                    href="mailto:setdir@polinela.ac.id"
+                    className="font-semibold text-white hover:underline transition-colors"
+                  >
+                    setdir@polinela.ac.id
+                  </a>
+                </div>
+                <div>
+                  <span className="text-blue-200">Humas: </span>
+                  <a
+                    href={`mailto:${emailKontak}`}
+                    className="hover:text-white hover:underline transition-colors"
+                  >
+                    {emailKontak}
+                  </a>
+                </div>
+              </div>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Phone className="h-4 w-4 text-blue-300 shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <div>
+                  <span className="text-blue-200">Telepon: </span>
+                  <a href="tel:0721703995" className="font-semibold text-white hover:underline">
+                    0721-703995
+                  </a>
+                </div>
+                <div>
+                  <span className="text-blue-200">Humas: </span>
+                  <a href="https://wa.me/6282178933860" target="_blank" rel="noopener noreferrer" className="font-semibold text-white hover:underline">
+                    0821-7893-3860
+                  </a>
+                </div>
+              </div>
             </li>
             <li className="flex items-center gap-2.5">
               <Globe className="h-4 w-4 text-blue-300 shrink-0" />
@@ -110,24 +141,46 @@ export default function Footer() {
             </li>
             <li>
               <a
-                href="https://kip-kuliah.kemdikbud.go.id"
+                href="https://kip-kuliah.kemdiktisaintek.go.id/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 hover:text-white transition-colors"
               >
                 <ExternalLink className="h-3.5 w-3.5 text-blue-300 shrink-0" />
-                <span>Portal KIP Kuliah Kemendikbud</span>
+                <span>Portal KIP Kuliah Kemdiktisaintek</span>
               </a>
             </li>
             <li>
               <a
-                href="https://lpdp.kemenkeu.go.id"
+                href="https://adik.kemdiktisaintek.go.id/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 hover:text-white transition-colors"
               >
                 <ExternalLink className="h-3.5 w-3.5 text-blue-300 shrink-0" />
-                <span>Portal Beasiswa LPDP</span>
+                <span>Portal Beasiswa ADiK Kemdiktisaintek</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://beasiswaunggulan.kemendikdasmen.go.id/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 hover:text-white transition-colors"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-blue-300 shrink-0" />
+                <span>Portal Beasiswa Unggulan</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://ksepolinela.or.id/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 hover:text-white transition-colors"
+              >
+                <ExternalLink className="h-3.5 w-3.5 text-blue-300 shrink-0" />
+                <span>Portal KSE Polinela</span>
               </a>
             </li>
             <li>
