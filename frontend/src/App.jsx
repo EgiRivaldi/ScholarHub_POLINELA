@@ -1,12 +1,12 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'sonner';
 
 // Layouts
 import PublicLayout from '@/components/layout/PublicLayout';
-import AdminLayout from '@/components/layout/AdminLayout';
 
 // Lazy Loaded Pages
+const AdminLayout = lazy(() => import('@/components/layout/AdminLayout'));
 const HomePage = lazy(() => import('@/pages/public/HomePage'));
 const ScholarshipDetailPage = lazy(() => import('@/pages/public/ScholarshipDetailPage'));
 const AboutPage = lazy(() => import('@/pages/public/AboutPage'));

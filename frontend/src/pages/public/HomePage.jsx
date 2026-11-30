@@ -1,23 +1,8 @@
 import { useState, useMemo, useEffect } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import {
-  Search,
-  Filter,
-  ArrowUpDown,
-  RotateCcw,
-  GraduationCap,
-  Sparkles,
-  HelpCircle,
-  ChevronDown,
-  CheckCircle,
-  ExternalLink,
-} from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import Hero from '@/components/public/Hero';
-import CategoryCard from '@/components/public/CategoryCard';
-import ScholarshipGrid from '@/components/public/ScholarshipGrid';
 import AnimatedBackground from '@/components/public/AnimatedBackground';
-import MagneticButton from '@/components/ui/MagneticButton';
+import ScrollFloat from '@/components/ui/ScrollFloat';
 import {
   getScholarships,
   getCategories,
@@ -25,13 +10,17 @@ import {
   getPublicSettings,
   getPublicAnnouncements,
 } from '@/services/api';
-import { useDebounce } from '@/hooks/useDebounce';
+import { usePublicSearch } from '@/hooks/usePublicSearch';
+import { matchesScholarshipSearch } from '@/lib/utils';
 
 export default function HomePage() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const initialSearch = searchParams.get('search') || '';
+  const {
+    searchQuery,
+    setSearchQuery,
+    setPublicScholarships,
+    searchResetCounter,
+  } = usePublicSearch();
 
-  const [searchQuery, setSearchQuery] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [selectedSubCategory, setSelectedSubCategory] = useState(null);
   const [selectedStatus, setSelectedStatus] = useState('semua');
@@ -41,16 +30,32 @@ export default function HomePage() {
   const [announcements, setAnnouncements] = useState([]);
   const [siteSettings, setSiteSettings] = useState({});
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [reloadKey, setReloadKey] = useState(0);
   const [stats, setStats] = useState({
     scholarshipsCount: 0,
     providersCount: 0,
     categoriesCount: 0,
   });
 
+  const [lastResetSeen, setLastResetSeen] = useState(searchResetCounter);
+  if (searchResetCounter !== lastResetSeen) {
+    setLastResetSeen(searchResetCounter);
+    setSelectedCategory(null);
+    setSelectedSubCategory(null);
+    setSelectedStatus('semua');
+  }
+
+  const handleRetry = () => {
+    setLoading(true);
+    setError(null);
+    setReloadKey((k) => k + 1);
+  };
+
   useEffect(() => {
-    const fetchData = async () => {
+    let active = true;
+    const loadHomepageData = async () => {
       try {
-        setLoading(true);
         const [scholarshipsData, categoriesData, providersData, settingsData, announcementsData] =
           await Promise.all([
             getScholarships({ limit: 100 }),
@@ -59,7 +64,9 @@ export default function HomePage() {
             getPublicSettings().catch(() => ({})),
             getPublicAnnouncements().catch(() => []),
           ]);
+        if (!active) return;
         setScholarships(scholarshipsData);
+        setPublicScholarships(scholarshipsData);
         setCategories(categoriesData);
         setSiteSettings(settingsData || {});
         setAnnouncements(announcementsData || []);
@@ -68,60 +75,38 @@ export default function HomePage() {
           categoriesCount: categoriesData.length,
           providersCount: providersData.length,
         });
-      } catch (error) {
-        console.error('Error fetching homepage data:', error);
+      } catch (err) {
+        console.error('Error fetching homepage data:', err);
+        if (!active) return;
+        setError(
+          'Koneksi ke server beasiswa sedang terganggu. Pastikan layanan backend aktif lalu klik tombol di bawah untuk memuat ulang.'
+        );
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
-    fetchData();
-  }, []);
 
-  const debouncedSearch = useDebounce(searchQuery, 250);
-
-  // Sync search query with URL params
-  useEffect(() => {
-    if (debouncedSearch) {
-      setSearchParams({ search: debouncedSearch }, { replace: true });
-    } else {
-      setSearchParams({}, { replace: true });
-    }
-  }, [debouncedSearch, setSearchParams]);
+    loadHomepageData();
+    return () => {
+      active = false;
+    };
+  }, [reloadKey, setPublicScholarships]);
 
   const filteredScholarships = useMemo(() => {
     let results = [...scholarships];
 
-    // Filter Search
-    if (debouncedSearch) {
-      const q = debouncedSearch.toLowerCase().trim();
-      results = results.filter(
-        (s) =>
-          (s.nama_beasiswa?.toLowerCase() || '').includes(q) ||
-          (s.judul?.toLowerCase() || '').includes(q) ||
-          (s.penyedia_nama?.toLowerCase() || '').includes(q) ||
-          (s.deskripsi?.toLowerCase() || '').includes(q)
-      );
+    if (searchQuery && searchQuery.trim()) {
+      results = results.filter((s) => matchesScholarshipSearch(s, searchQuery));
     }
 
-    // Filter Category
     if (selectedCategory) {
       results = results.filter((s) => s.kategori_id === selectedCategory.id);
     }
 
-    // Filter Sub-Category (e.g. KIP-K, ADIK, BEASISWA UNGGULAN, KJMU / BANK INDONESIA, KSE, BIDIKSIBA, LDC)
     if (selectedSubCategory?.keyword) {
-      const kw = selectedSubCategory.keyword.toLowerCase();
-      results = results.filter(
-        (s) =>
-          (s.nama_beasiswa?.toLowerCase() || '').includes(kw) ||
-          (s.judul?.toLowerCase() || '').includes(kw) ||
-          (s.penyedia_nama?.toLowerCase() || '').includes(kw) ||
-          (s.ringkasan?.toLowerCase() || '').includes(kw) ||
-          (s.deskripsi?.toLowerCase() || '').includes(kw)
-      );
+      results = results.filter((s) => matchesScholarshipSearch(s, selectedSubCategory.keyword));
     }
 
-    // Filter Registration Status
     if (selectedStatus !== 'semua') {
       results = results.filter((s) => {
         const regStatus = s.status_pendaftaran || (s.status === 'active' ? 'dibuka' : 'ditutup');
@@ -129,7 +114,6 @@ export default function HomePage() {
       });
     }
 
-    // Sort
     if (sortOption === 'terbaru') {
       results.sort((a, b) => (b.id || 0) - (a.id || 0));
     } else if (sortOption === 'deadline') {
@@ -145,11 +129,7 @@ export default function HomePage() {
     }
 
     return results;
-  }, [debouncedSearch, selectedCategory, selectedSubCategory, selectedStatus, sortOption, scholarships]);
-
-  const handleCategoryClick = (category) => {
-    setSelectedCategory((prev) => (prev?.id === category.id ? null : category));
-  };
+  }, [searchQuery, selectedCategory, selectedSubCategory, selectedStatus, sortOption, scholarships]);
 
   const handleResetFilters = () => {
     setSearchQuery('');
@@ -159,9 +139,13 @@ export default function HomePage() {
     setSortOption('terbaru');
   };
 
-  const isFiltering = !!(debouncedSearch || selectedCategory || selectedSubCategory || selectedStatus !== 'semua');
+  const isFiltering = !!(
+    (searchQuery && searchQuery.trim()) ||
+    selectedCategory ||
+    selectedSubCategory ||
+    selectedStatus !== 'semua'
+  );
 
-  // FAQ state
   const [faqOpen, setFaqOpen] = useState({ 0: true });
   const toggleFaq = (index) => {
     setFaqOpen((prev) => ({ ...prev, [index]: !prev[index] }));
@@ -170,7 +154,7 @@ export default function HomePage() {
   const faqItems = [
     {
       q: 'Bagaimana cara mendaftar beasiswa di Sistem Informasi Beasiswa POLINELA?',
-      a: 'Sistem Informasi Beasiswa POLINELA adalah portal informasi resmi. Anda dapat membuka kartu beasiswa untuk membaca seluruh persyaratan dan jadwal pendaftaran, kemudian klik tombol "Kunjungi Situs Resmi" untuk mendaftar langsung pada website resmi penyelenggara program.',
+      a: 'Sistem Informasi Beasiswa POLINELA adalah portal informasi resmi. Anda dapat membuka kartu beasiswa untuk membaca seluruh persyaratan dan jadwal pendaftaran, kemudian klik tombol "Kunjungi Situs Pendaftaran Resmi" untuk mendaftar langsung pada website resmi penyelenggara program.',
     },
     {
       q: 'Apakah mahasiswa perlu membuat akun untuk melihat informasi beasiswa?',
@@ -190,7 +174,6 @@ export default function HomePage() {
     <div className="relative min-h-screen bg-slate-50 text-slate-900">
       <AnimatedBackground />
 
-      {/* Hero Section: Daftar Program Beasiswa & Daftar Kartu + Pengumuman di Samping */}
       <Hero
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -206,85 +189,105 @@ export default function HomePage() {
         scholarships={filteredScholarships}
         announcements={announcements}
         loading={loading}
+        error={error}
+        onRetry={handleRetry}
         isFiltering={isFiltering}
         onResetFilters={handleResetFilters}
         stats={stats}
         settings={siteSettings}
       />
 
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-10 space-y-12">
-        {/* FAQ Section: Sesuai Referensi Gambar (Header Tengah & Kartu Bernomor Halus) */}
-        <section className="py-12 border-t border-slate-200">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-14 space-y-12">
+        <section aria-labelledby="faq-heading" className="py-12 border-t border-slate-200">
           <div className="max-w-4xl mx-auto">
-            {/* Header: BANTUAN & INFORMASI Pill + Title Tengah (Persis Gambar Referensi 1 & 3) */}
-            <div className="flex flex-col items-center text-center mb-10">
-              <span className="inline-block px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#00478f] text-xs font-black tracking-wider uppercase mb-3 shadow-2xs">
-                BANTUAN & INFORMASI
-              </span>
-              <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Pertanyaan yang Sering Diajukan
-              </h2>
-            </div>
+            <ScrollFloat yOffset={28}>
+              <div className="flex flex-col items-center text-center mb-10">
+                <span className="inline-block px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-[#00478f] text-xs font-black tracking-wide uppercase mb-3 shadow-2xs">
+                  Panduan Mahasiswa
+                </span>
+                <h2
+                  id="faq-heading"
+                  className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight"
+                >
+                  Pertanyaan yang Sering Diajukan
+                </h2>
+              </div>
+            </ScrollFloat>
 
-            {/* Accordion Cards (Persis Gambar Referensi 2) */}
             <div className="space-y-4">
               {faqItems.map((faq, index) => {
                 const isOpen = Boolean(faqOpen[index]);
                 const numLabel = String(index + 1).padStart(2, '0');
+                const panelId = `faq-panel-${index}`;
+                const buttonId = `faq-button-${index}`;
+
                 return (
-                  <div
-                    key={index}
-                    onClick={() => toggleFaq(index)}
-                    className={`rounded-2xl border transition-all duration-300 ease-out cursor-pointer overflow-hidden select-none ${
-                      isOpen
-                        ? 'bg-white border-2 border-[#00478f] shadow-lg shadow-blue-900/5'
-                        : 'bg-white border-2 border-slate-100 hover:border-blue-200 hover:shadow-md'
-                    }`}
-                  >
-                    <div className="p-5 sm:p-6 flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-4">
-                        <span
-                          className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center shrink-0 transition-all duration-300 ${
-                            isOpen
-                              ? 'bg-[#00478f] text-white shadow-xs'
-                              : 'bg-blue-50 text-[#00478f]'
-                          }`}
-                        >
-                          {numLabel}
-                        </span>
-                        <span
-                          className={`text-sm sm:text-base font-extrabold transition-colors duration-300 ${
-                            isOpen ? 'text-[#00478f]' : 'text-slate-800'
-                          }`}
-                        >
-                          {faq.q}
-                        </span>
-                      </div>
-
-                      <span
-                        className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ease-out ${
-                          isOpen
-                            ? 'bg-[#00478f] text-white rotate-180 shadow-xs'
-                            : 'bg-slate-100 text-slate-400 hover:text-slate-600'
-                        }`}
-                      >
-                        <ChevronDown className="h-4 w-4" />
-                      </span>
-                    </div>
-
-                    {/* Smooth Expand/Collapse with CSS Grid */}
+                  <ScrollFloat key={index} delay={index * 0.07} yOffset={26}>
                     <div
-                      className={`grid transition-[grid-template-rows,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                      className={`rounded-2xl border transition-all duration-300 ease-out overflow-hidden ${
+                        isOpen
+                          ? 'bg-white border-2 border-[#00478f] shadow-md'
+                          : 'bg-white border-2 border-slate-200 hover:border-blue-300 hover:shadow-xs'
                       }`}
                     >
-                      <div className="overflow-hidden">
-                        <div className="px-6 pb-6 pt-2 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 mt-1 pl-18 sm:pl-20">
-                          {faq.a}
+                      <h3>
+                        <button
+                          id={buttonId}
+                          type="button"
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() => toggleFaq(index)}
+                          className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left"
+                        >
+                          <span className="flex items-center gap-4">
+                            <span
+                              aria-hidden="true"
+                              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl text-xs sm:text-sm font-black flex items-center justify-center shrink-0 transition-all duration-300 ${
+                                isOpen
+                                  ? 'bg-[#00478f] text-white shadow-xs'
+                                  : 'bg-blue-50 text-[#00478f]'
+                              }`}
+                            >
+                              {numLabel}
+                            </span>
+                            <span
+                              className={`text-sm sm:text-base font-extrabold transition-colors duration-300 ${
+                                isOpen ? 'text-[#00478f]' : 'text-slate-800'
+                              }`}
+                            >
+                              {faq.q}
+                            </span>
+                          </span>
+
+                          <span
+                            aria-hidden="true"
+                            className={`w-8 h-8 sm:w-9 sm:h-9 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 ease-out ${
+                              isOpen
+                                ? 'bg-[#00478f] text-white rotate-180 shadow-xs'
+                                : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            <ChevronDown className="h-4 w-4" />
+                          </span>
+                        </button>
+                      </h3>
+
+                      <div
+                        id={panelId}
+                        role="region"
+                        aria-labelledby={buttonId}
+                        className={`grid transition-[grid-template-rows,opacity] duration-350 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="overflow-hidden">
+                          <div className="px-6 pb-6 pt-2 text-xs sm:text-sm text-slate-700 leading-relaxed border-t border-slate-100 mt-1 pl-18 sm:pl-20">
+                            {faq.a}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </ScrollFloat>
                 );
               })}
             </div>

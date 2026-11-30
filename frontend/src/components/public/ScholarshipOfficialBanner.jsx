@@ -3,7 +3,6 @@ export default function ScholarshipOfficialBanner({ scholarship, className = 'w-
   const slug = (scholarship?.slug || '').toLowerCase();
   const key = `${title} ${slug}`;
 
-  // Map each scholarship to its authentic downloaded official logo file
   let logoSrc = '/images/polinela-logo.png';
   let logoAlt = 'Logo Resmi Beasiswa POLINELA';
   let orgLabel = 'Politeknik Negeri Lampung';
@@ -55,15 +54,16 @@ export default function ScholarshipOfficialBanner({ scholarship, className = 'w-
     <div
       className={`relative overflow-hidden select-none bg-gradient-to-b from-slate-100/80 via-white to-blue-50/40 border-b border-slate-200/80 flex items-center justify-center p-4 ${className}`}
     >
-      {/* Subtle Translucent Glass Plate */}
-      <div className="w-full h-full rounded-xl bg-white/65 backdrop-blur-md border border-white/90 shadow-[0_4px_16px_-4px_rgba(0,43,92,0.06),inset_0_1px_1px_rgba(255,255,255,1)] flex flex-col items-center justify-center px-5 py-3">
+      <div className="w-full h-full rounded-xl bg-white/85 border border-white/95 shadow-[0_4px_16px_-4px_rgba(0,43,92,0.06),inset_0_1px_1px_rgba(255,255,255,1)] flex flex-col items-center justify-center px-5 py-3">
         <img
           src={logoSrc}
           alt={logoAlt}
+          width="140"
+          height="80"
           className={`${imgHeightClass} max-w-[82%] w-auto object-contain transition-transform duration-300 group-hover:scale-105`}
           loading="lazy"
         />
-        <span className="mt-1.5 text-[10px] font-bold text-slate-400 tracking-wider uppercase truncate max-w-full">
+        <span className="mt-1.5 text-[10px] font-bold text-slate-600 tracking-wider uppercase truncate max-w-full">
           {orgLabel}
         </span>
       </div>
